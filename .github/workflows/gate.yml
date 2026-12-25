@@ -1,0 +1,30 @@
+name: Synthetic merge gate
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  synthetic-fixture-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check synthetic fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d "$RUNNER_TEMP/gate.XXXXXXXX")
+          git init --quiet --template= "$work"
+          cd "$work"
+          GIT_TERMINAL_PROMPT=0 git fetch --quiet --no-tags --depth=1 \
+            https://github.com/yasu2704/harness-merge-gate-lab.git "$GITHUB_REF"
+          git -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
+          head=$(git rev-parse HEAD)
+          tree=$(git rev-parse 'HEAD^{tree}')
+          printf 'ref=%s event_sha=%s checkout=%s tree=%s\n' "$GITHUB_REF" "$GITHUB_SHA" "$head" "$tree"
+          test "$head" = "$GITHUB_SHA"
+          test "$(git ls-tree HEAD -- fixture.txt | cut -f1 | cut -d' ' -f1)" = 100644
+          git cat-file blob HEAD:fixture.txt | cmp - <(printf 'PASS\n')
