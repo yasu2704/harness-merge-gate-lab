@@ -1,7 +1,7 @@
 name: Synthetic merge gate
 on:
   push:
-    branches: [main, trial/gate-no-ci]
+    branches: [main, trial/gate-no-ci, trial/gh-v2-04-prep, trial/gh-v2-04]
   pull_request:
     branches: [main]
 
