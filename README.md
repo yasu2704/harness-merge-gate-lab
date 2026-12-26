@@ -1,4 +1,4 @@
-# Synthetic merge gate lab
+# Synthetic merge gate observation lab
 
 A non-production repository for testing a required GitHub Actions check.
 This lab uses synthetic data only.
